@@ -1,0 +1,11 @@
+{
+    "FileVersion": 3,
+    "EngineAssociation": "5.7",
+    "Description": "Development project for the Code Together Unreal Editor plugin.",
+    "Modules": [
+        { "Name": "CodeTogetherHost", "Type": "Editor", "LoadingPhase": "Default" }
+    ],
+    "Plugins": [
+        { "Name": "CodeTogether", "Enabled": true, "TargetAllowList": ["Editor"] }
+    ]
+}
