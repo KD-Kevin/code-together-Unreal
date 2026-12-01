@@ -55,12 +55,12 @@ namespace CodeTogether
 
     bool FSharedProfileStore::ReadDisplayName(FString& Name) const
     {
-        return FFileHelper::LoadFileToString(Name, *FPaths::Combine(Directory, DisplayNameFile), FFileHelper::EHashOptions::None, FILEREAD_Silent);
+        return Read(DisplayNameFile, Name);
     }
 
     bool FSharedProfileStore::ReadFavoriteColor(FString& Color) const
     {
-        return FFileHelper::LoadFileToString(Color, *FPaths::Combine(Directory, FavoriteColorFile), FFileHelper::EHashOptions::None, FILEREAD_Silent);
+        return Read(FavoriteColorFile, Color);
     }
 
     bool FSharedProfileStore::SaveDisplayName(FString Name) const
@@ -74,7 +74,12 @@ namespace CodeTogether
         return Palette.IsValidIndex(Index) && Write(FavoriteColorFile, Palette[Index].Name);
     }
 
-    bool FSharedProfileStore::Write(const TCHAR* FileName, const FString& Value) const
+    bool FSharedProfileStore::Read(const TCHAR* FileName, FString& Value) const
+    {
+        return FFileHelper::LoadFileToString(Value, *FPaths::Combine(Directory, FileName), FFileHelper::EHashOptions::None, FILEREAD_Silent);
+    }
+
+    bool FSharedProfileStore::Write(const TCHAR* FileName, const FString& Value, bool bReplace) const
     {
         IFileManager& Files = IFileManager::Get();
         Files.MakeDirectory(*Directory, true);
@@ -85,9 +90,9 @@ namespace CodeTogether
         {
             // Keep the previous value readable until the replacement is ready.
 #if PLATFORM_WINDOWS
-            bSaved = ::MoveFileExW(*Temporary, *Destination, MOVEFILE_REPLACE_EXISTING) != 0;
+            bSaved = ::MoveFileExW(*Temporary, *Destination, bReplace ? MOVEFILE_REPLACE_EXISTING : 0) != 0;
 #else
-            bSaved = Files.Move(*Destination, *Temporary, true, false, false, true);
+            bSaved = Files.Move(*Destination, *Temporary, bReplace, false, false, true);
 #endif
         }
         if (!bSaved)

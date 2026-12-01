@@ -23,10 +23,11 @@ namespace CodeTogether
         bool ReadFavoriteColor(FString& Color) const;
         bool SaveDisplayName(FString Name) const;
         bool SaveFavoriteColor(int32 Index) const;
+        bool Read(const TCHAR* FileName, FString& Value) const;
+        bool Write(const TCHAR* FileName, const FString& Value, bool bReplace = true) const;
 
     private:
         FString Directory;
-        bool Write(const TCHAR* FileName, const FString& Value) const;
     };
 
     struct FProfile
